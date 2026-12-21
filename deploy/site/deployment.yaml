@@ -1,0 +1,55 @@
+# The sunspot.pet site: product page at /, browser ROM flasher at /update/ (and at /
+# on flash.sunspot.pet), with the collar firmware image baked in.
+# image repo: 2143-Labs/sunspot
+# The platform's image-bumper keeps the tag on the image line equal to the first
+# seven characters of that repository's main commit, and only after its site
+# workflow pushed it and created refs/tags/build-<sha7>. The `# image tag` marker
+# is what the bumper rewrites. Edit the tag by hand only to roll back
+# (registry.sunspot.cloud.2143.me/sunspot-site:<sha7>).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sunspot-site
+  namespace: t-sunspot-web
+  labels: {app: sunspot-site}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: sunspot-site}
+  template:
+    metadata:
+      labels: {app: sunspot-site}
+    spec:
+      imagePullSecrets: [{name: registry-pull}]
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: sunspot-site}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: site
+          image: registry.sunspot.cloud.2143.me/sunspot-site:51e87f8 # image tag
+          ports:
+            - {name: http, containerPort: 8080}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+          readinessProbe:
+            httpGet: {path: /, port: http}
+          livenessProbe:
+            httpGet: {path: /, port: http}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
