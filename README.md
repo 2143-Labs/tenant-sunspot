@@ -1,10 +1,10 @@
-# tenant-__TENANT__
+# tenant-sunspot
 
 Your slice of the 2143 cloud platform. You deploy by pushing to this repository:
 Argo CD watches `main` and applies what it finds. Secrets live in OpenBao. The
 platform side of the tenant lives in
 [2143-Labs/cloud-argo](https://github.com/2143-Labs/cloud-argo)
-(`tenants/__TENANT__.yaml`, `docs/tenancy.md`).
+(`tenants/sunspot.yaml`, `docs/tenancy.md`).
 
 ## How it works
 
@@ -13,28 +13,28 @@ subdirectories included, within about three minutes. There is nothing to run and
 nothing to install.
 
 - Namespaces are files there too: a `Namespace` object named
-  `t-__TENANT__-<name>` (lowercase, at most 5 namespaces in total). See
+  `t-sunspot-<name>` (lowercase, at most 5 namespaces in total). See
   `deploy/namespace.yaml` for the first one.
-- Any object without `metadata.namespace` lands in `t-__TENANT__-web`.
+- Any object without `metadata.namespace` lands in `t-sunspot-web`.
 - Removing a file deletes the object it described. Namespaces are the exception:
   removing a `Namespace` file never deletes the namespace or its data (see
   [Namespaces](#more-namespaces)).
 - Helm charts and manifests from other repositories are deployed by putting an
-  Argo CD `Application` in `deploy/`, with `metadata.namespace: t-__TENANT__-argo`
-  and `spec.project: __TENANT__`. Argo only accepts repositories on your slice's
+  Argo CD `Application` in `deploy/`, with `metadata.namespace: t-sunspot-argo`
+  and `spec.project: sunspot`. Argo only accepts repositories on your slice's
   list (this one by default); ask the platform owner to add others.
 - Statuses and pod logs are in the Argo CD UI, Application `root`. Secrets are in
   OpenBao. Neither needs a VPN, and deploying never needs kubectl.
 
 ## Getting access
 
-- A Pocket ID account at <https://au.2143.me> in the group `tenant-__TENANT__-admin`.
+- A Pocket ID account at <https://au.2143.me> in the group `tenant-sunspot-admin`.
   Nothing else is per person, and it can take up to five minutes before a new
   member is fully in.
 - Sign in to Argo CD at <https://argo.cloud.2143.me> with Pocket ID (project
-  `__TENANT__`).
+  `sunspot`).
 - Sign in to OpenBao at <https://bao.cloud.2143.me/ui/> with Pocket ID (namespace
-  `t-__TENANT__`, method OIDC, role `tenant`).
+  `t-sunspot`, method OIDC, role `tenant`).
 - Push access to this GitHub repository comes from the platform owner.
 
 ## Deploying
@@ -45,14 +45,14 @@ commit secrets here, put them in OpenBao.
 ### A web app
 
 `deploy/web.yaml`: a Deployment, a Service and an HTTPRoute for one app in
-`t-__TENANT__-web`.
+`t-sunspot-web`.
 
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: app
-  namespace: t-__TENANT__-web
+  namespace: t-sunspot-web
 spec:
   replicas: 1
   selector:
@@ -80,7 +80,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: app
-  namespace: t-__TENANT__-web
+  namespace: t-sunspot-web
 spec:
   selector: {app: app}
   ports:
@@ -91,11 +91,11 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: app
-  namespace: t-__TENANT__-web
+  namespace: t-sunspot-web
 spec:
   parentRefs:
-    - {group: gateway.networking.k8s.io, kind: Gateway, name: t-__TENANT__, namespace: traefik}
-  hostnames: [app.__TENANT__.cloud.2143.me]
+    - {group: gateway.networking.k8s.io, kind: Gateway, name: t-sunspot, namespace: traefik}
+  hostnames: [app.sunspot.cloud.2143.me]
   rules:
     - backendRefs: [{name: app, port: 80}]
 ```
@@ -107,22 +107,22 @@ or container level.
 
 ### A Helm chart
 
-`deploy/chart.yaml`: an Application in `t-__TENANT__-argo` that installs a chart
-into `t-__TENANT__-web`. The same shape deploys a path in another repository,
+`deploy/chart.yaml`: an Application in `t-sunspot-argo` that installs a chart
+into `t-sunspot-web`. The same shape deploys a path in another repository,
 using `path` instead of `chart`. The chart repository (or other repository) must
 first be added to your slice by the platform owner (`repos` in
-`tenants/__TENANT__.yaml` in cloud-argo); until then Argo refuses the Application.
+`tenants/sunspot.yaml` in cloud-argo); until then Argo refuses the Application.
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: chart
-  namespace: t-__TENANT__-argo
+  namespace: t-sunspot-argo
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
-  project: __TENANT__
+  project: sunspot
   source:
     repoURL: "<chart-repository-url>"
     chart: <chart-name>
@@ -132,7 +132,7 @@ spec:
         replicas: 1
   destination:
     server: https://kubernetes.default.svc
-    namespace: t-__TENANT__-web
+    namespace: t-sunspot-web
   syncPolicy:
     automated: {prune: true, selfHeal: true}
     retry: {limit: 5, refresh: true}
@@ -144,7 +144,7 @@ retry with your latest commit, so a fix you push is picked up within minutes.
 
 ### A site that scales to zero
 
-Any `*.__TENANT__.cloud.2143.me` hostname that none of your HTTPRoutes claims is
+Any `*.sunspot.cloud.2143.me` hostname that none of your HTTPRoutes claims is
 already sent to the platform's KEDA interceptor, so a site can run at zero pods
 and start on the first request: about three seconds for a cold start, a little
 more the first time while the image is pulled, and back to zero after the idle
@@ -159,7 +159,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: site
-  namespace: t-__TENANT__-web
+  namespace: t-sunspot-web
 spec:
   # No replicas: KEDA owns the count and starts at zero.
   selector:
@@ -192,7 +192,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: site
-  namespace: t-__TENANT__-web
+  namespace: t-sunspot-web
 spec:
   selector: {app: site}
   ports: [{port: 80, targetPort: 8080}]
@@ -201,11 +201,11 @@ apiVersion: http.keda.sh/v1beta1
 kind: InterceptorRoute
 metadata:
   name: site
-  namespace: t-__TENANT__-web
+  namespace: t-sunspot-web
 spec:
   target: {service: site, port: 80}
   rules:
-    - hosts: [site.__TENANT__.cloud.2143.me]
+    - hosts: [site.sunspot.cloud.2143.me]
   scalingMetric: {concurrency: {targetValue: 100}}
   # Hold the first request while the pod starts instead of answering 504.
   timeouts: {readiness: 60s}
@@ -214,7 +214,7 @@ apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
 metadata:
   name: site
-  namespace: t-__TENANT__-web
+  namespace: t-sunspot-web
 spec:
   scaleTargetRef: {name: site}
   minReplicaCount: 0
@@ -229,7 +229,7 @@ spec:
 
 The platform refuses an `InterceptorRoute` with no rules, with a rule that lists
 no hosts, or with a host that is not exactly one label under
-`__TENANT__.cloud.2143.me`: the interceptor's routing table is shared by every
+`sunspot.cloud.2143.me`: the interceptor's routing table is shared by every
 tenant. It also refuses a `ScaledObject` with any trigger other than `cpu`,
 `memory`, `cron` or the HTTP add-on's `external-push` to
 `keda-add-ons-http-external-scaler.keda:9090`, and one with an
@@ -245,8 +245,8 @@ example: the chart in `apps/demo/` and the Application and previews in
 ### Previews for pull requests
 
 Every pull request can get its own site at
-`<site>-<number>.__TENANT__.cloud.2143.me`, built from the PR. An ApplicationSet
-in `t-__TENANT__-argo` creates one Application per PR that carries the label
+`<site>-<number>.sunspot.cloud.2143.me`, built from the PR. An ApplicationSet
+in `t-sunspot-argo` creates one Application per PR that carries the label
 `preview`. `deploy/previews.yaml`, with `<site>`, `<owner>` and `<repo>` replaced:
 
 ```yaml
@@ -254,7 +254,7 @@ apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
   name: <site>-previews
-  namespace: t-__TENANT__-argo
+  namespace: t-sunspot-argo
 spec:
   goTemplate: true
   goTemplateOptions: ["missingkey=error"]
@@ -273,21 +273,21 @@ spec:
       finalizers:
         - resources-finalizer.argocd.argoproj.io
     spec:
-      project: __TENANT__
+      project: sunspot
       source:
         # This repository, where the chart lives; <owner>/<repo> above is where
         # the pull requests are (often the same repository).
-        repoURL: https://github.com/2143-Labs/tenant-__TENANT__.git
+        repoURL: https://github.com/2143-Labs/tenant-sunspot.git
         targetRevision: main
         path: apps/<site>
         helm:
           parameters:
             - {name: name, value: "<site>-pr-{{ .number }}", forceString: true}
-            - {name: host, value: "<site>-{{ .number }}.__TENANT__.cloud.2143.me", forceString: true}
+            - {name: host, value: "<site>-{{ .number }}.sunspot.cloud.2143.me", forceString: true}
             - {name: image.tag, value: "{{ .head_sha }}", forceString: true}
       destination:
         server: https://kubernetes.default.svc
-        namespace: t-__TENANT__-web
+        namespace: t-sunspot-web
       syncPolicy:
         automated: {prune: true, selfHeal: true}
         retry: {limit: 5, refresh: true}
@@ -300,14 +300,14 @@ PR head commit, so a change to the chart itself is previewed after it is merged.
 2143-Labs. For another account, ask the platform owner to install the platform's
 GitHub App there and add its secret, then name that secret.
 
-`project` must be `__TENANT__`: an ApplicationSet cannot deploy into another
+`project` must be `sunspot`: an ApplicationSet cannot deploy into another
 project. If a generated Application names a project you may not use, Argo
 reports `not permitted to use project` and the Application cannot be deleted
 while it carries the `resources-finalizer` finalizer; clear it first (the
 optional kubectl below):
 
 ```sh
-kubectl -n t-__TENANT__-argo patch application <name> --type=merge \
+kubectl -n t-sunspot-argo patch application <name> --type=merge \
   -p '{"metadata":{"finalizers":null}}'
 ```
 
@@ -325,7 +325,7 @@ minutes, once the generator has polled again.
 
 ### More namespaces
 
-Add a `Namespace` file under `deploy/` named `t-__TENANT__-<name>`. Put the
+Add a `Namespace` file under `deploy/` named `t-sunspot-<name>`. Put the
 workloads for that namespace in their own directory (say `apps/worker/`) and
 deploy it with an Application in `deploy/` whose destination is the new namespace:
 
@@ -333,7 +333,7 @@ deploy it with an Application in `deploy/` whose destination is the new namespac
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: t-__TENANT__-worker
+  name: t-sunspot-worker
   annotations:
     argocd.argoproj.io/sync-options: Prune=false
 ---
@@ -341,18 +341,18 @@ apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: worker
-  namespace: t-__TENANT__-argo
+  namespace: t-sunspot-argo
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
-  project: __TENANT__
+  project: sunspot
   source:
-    repoURL: https://github.com/2143-Labs/tenant-__TENANT__.git
+    repoURL: https://github.com/2143-Labs/tenant-sunspot.git
     targetRevision: main
     path: apps/worker
   destination:
     server: https://kubernetes.default.svc
-    namespace: t-__TENANT__-worker
+    namespace: t-sunspot-worker
   syncPolicy:
     automated: {prune: true, selfHeal: true}
     retry: {limit: 5, refresh: true}
@@ -361,12 +361,12 @@ spec:
 Do not put workloads for a brand-new namespace directly in `deploy/` in the same
 push that creates it: Argo checks every object before it creates anything, your
 account has no rights yet in a namespace that does not exist, and the whole sync
-is refused. (Workloads for `t-__TENANT__-web` in `deploy/` are fine.)
+is refused. (Workloads for `t-sunspot-web` in `deploy/` are fine.)
 
 Removing a `Namespace` file does not delete the namespace: the platform owns
 namespaces and Argo CD never removes them, so your data is never lost to a
 stray commit. To delete one, ask the platform owner, or run
-`kubectl delete ns t-__TENANT__-<name>` with the optional kubectl access below.
+`kubectl delete ns t-sunspot-<name>` with the optional kubectl access below.
 
 Argo syncs as your tenant's deployer account, with the same rights you have in
 your namespaces. It cannot create NetworkPolicies, ResourceQuotas, LimitRanges,
@@ -388,7 +388,7 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: app
-  namespace: t-__TENANT__-web
+  namespace: t-sunspot-web
 spec:
   refreshInterval: 1h
   secretStoreRef: {kind: SecretStore, name: openbao}
@@ -399,7 +399,7 @@ spec:
 
 ## Private registry (if your slice has one)
 
-Some slices have a private registry at `registry.__TENANT__.cloud.2143.me`. Its
+Some slices have a private registry at `registry.sunspot.cloud.2143.me`. Its
 push and pull credentials are in OpenBao at `kv/registry`, with the keys `registry`,
 `pushUser`, `pushPassword`, `pullUser` and `pullPassword`.
 
@@ -413,7 +413,7 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: registry-pull
-  namespace: t-__TENANT__-web
+  namespace: t-sunspot-web
 spec:
   refreshInterval: 1h
   secretStoreRef:
@@ -426,7 +426,7 @@ spec:
       type: kubernetes.io/dockerconfigjson
       engineVersion: v2
       data:
-        .dockerconfigjson: '{"auths":{"registry.__TENANT__.cloud.2143.me":{"auth":"{{ printf "%s:%s" .user .password | b64enc }}"}}}'
+        .dockerconfigjson: '{"auths":{"registry.sunspot.cloud.2143.me":{"auth":"{{ printf "%s:%s" .user .password | b64enc }}"}}}'
   data:
     - secretKey: user
       remoteRef:
@@ -447,7 +447,7 @@ spec:
       imagePullSecrets: [{name: registry-pull}]
       containers:
         - name: app
-          image: registry.__TENANT__.cloud.2143.me/app:1.0.0
+          image: registry.sunspot.cloud.2143.me/app:1.0.0
 ```
 
 For CI, no GitHub secret is needed: see
@@ -475,8 +475,8 @@ Then sign in (a browser opens) and write a role that lets that repository's
 
 ```sh
 export BAO_ADDR=https://bao.cloud.2143.me
-bao login -method=oidc -path=oidc -namespace=t-__TENANT__ role=tenant
-bao write -namespace=t-__TENANT__ auth/github-actions/role/<name> \
+bao login -method=oidc -path=oidc -namespace=t-sunspot role=tenant
+bao write -namespace=t-sunspot auth/github-actions/role/<name> \
   role_type=jwt user_claim=repository bound_audiences=https://bao.cloud.2143.me \
   bound_subject='<prefix>:ref:refs/heads/main' \
   token_policies=github-ci token_ttl=5m
@@ -484,7 +484,7 @@ bao write -namespace=t-__TENANT__ auth/github-actions/role/<name> \
 
 Write each value as `key=value` exactly as above. Roles can only grant
 `github-ci` and must name one repository in `bound_subject`; anything else is
-refused. You cannot read a role back: `bao list -namespace=t-__TENANT__
+refused. You cannot read a role back: `bao list -namespace=t-sunspot
 auth/github-actions/role` shows the names, and writing the same name again
 replaces it. Runs from any other branch, tag or pull request are refused at the
 login step. A job that sets `environment:` has the subject
@@ -510,7 +510,7 @@ jobs:
       - uses: docker/setup-buildx-action@v4
       - name: registry-login
         env:
-          BAO: https://bao.cloud.2143.me/v1/t-__TENANT__
+          BAO: https://bao.cloud.2143.me/v1/t-sunspot
           ROLE: <name>
           AUD: https://bao.cloud.2143.me
         run: |
@@ -532,7 +532,7 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
-          tags: registry.__TENANT__.cloud.2143.me/app:${{ github.sha }}
+          tags: registry.sunspot.cloud.2143.me/app:${{ github.sha }}
 ```
 
 To read other values in CI, store them under `kv/ci/<something>` (`kv/ci/demo` is
@@ -575,12 +575,12 @@ The commands mentioned below run in the optional kubectl shell in the last secti
 
 |Thing|Value|
 |---|---|
-|Namespaces|Named `t-__TENANT__-<name>` (lowercase), up to 5 including `t-__TENANT__-argo`. Declare each one as a `Namespace` object under `deploy/` (see [More namespaces](#more-namespaces)). Removing the file never deletes the namespace; deleting a namespace deletes everything in it.|
+|Namespaces|Named `t-sunspot-<name>` (lowercase), up to 5 including `t-sunspot-argo`. Declare each one as a `Namespace` object under `deploy/` (see [More namespaces](#more-namespaces)). Removing the file never deletes the namespace; deleting a namespace deletes everything in it.|
 |Quota|One budget shared across all your namespaces. See it with `kubectl describe resourcequota` and `kubectl describe limitrange` in any of them.|
 |Bandwidth|Some slices cap each pod's bandwidth. `kubectl describe pod <name>` shows the cap as the `kubernetes.io/ingress-bandwidth` and `egress-bandwidth` annotations; no annotations means no cap.|
-|Argo CD Applications|namespace `t-__TENANT__-argo`, project `__TENANT__`|
-|Public hostnames|`*.__TENANT__.cloud.2143.me` (Gateway `t-__TENANT__` in namespace `traefik`, wildcard certificate already issued)|
-|Secrets|OpenBao namespace `t-__TENANT__`, KV mount `kv`; read them with an ExternalSecret against the SecretStore `openbao`, which exists in every namespace you create|
+|Argo CD Applications|namespace `t-sunspot-argo`, project `sunspot`|
+|Public hostnames|`*.sunspot.cloud.2143.me` (Gateway `t-sunspot` in namespace `traefik`, wildcard certificate already issued)|
+|Secrets|OpenBao namespace `t-sunspot`, KV mount `kv`; read them with an ExternalSecret against the SecretStore `openbao`, which exists in every namespace you create|
 |Storage|StorageClass `local-path`: a directory on one node, not replicated, and deleted with its namespace. Back up anything you cannot lose. CloudNativePG is not available in tenant namespaces yet.|
 
 Every pod runs under gVisor with Pod Security `restricted`. Pods can reach the
@@ -652,8 +652,8 @@ mkdir -p ~/.kube
 curl -fsSLo ~/.kube/cloud.yaml https://raw.githubusercontent.com/2143-Labs/cloud-argo/main/docs/kubeconfig.yaml
 export KUBECONFIG=~/.kube/cloud.yaml
 kubectl get ns          # opens a browser for Pocket ID; rerun if it times out
-kubectl auth whoami     # shows the group oidc:tenant-__TENANT__-admin
-kubectl config set-context --current --namespace t-__TENANT__-web
+kubectl auth whoami     # shows the group oidc:tenant-sunspot-admin
+kubectl config set-context --current --namespace t-sunspot-web
 ```
 
 `kubectl get ns` lists your namespaces. `export` only lasts for this shell. To
