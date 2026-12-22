@@ -1,7 +1,8 @@
-# sunspot.pet, www. and flash. on the tenant's HTTP-01 Gateway, and every other
-# single-label *.sunspot.pet name on t-sunspot-dns01 (native DNS-01 wildcard);
-# one listener per name (cloud-argo tenants/sunspot.yaml hostnames). nginx picks
-# the flasher for flash.sunspot.pet itself.
+# sunspot.pet, www. and flash. only, all on the tenant's native DNS-01 Gateway:
+# the apex on its own listener, www and flash on the *.sunspot.pet listener
+# (cloud-argo tenants/sunspot.yaml dns01Hostnames). Any other *.sunspot.pet
+# name matches no route and gets Traefik's 404. nginx picks the flasher for
+# flash.sunspot.pet itself.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -9,11 +10,9 @@ metadata:
   namespace: t-sunspot-web
 spec:
   parentRefs:
-    - {group: gateway.networking.k8s.io, kind: Gateway, name: t-sunspot-hosts, namespace: traefik, sectionName: host-sunspot-pet}
-    - {group: gateway.networking.k8s.io, kind: Gateway, name: t-sunspot-hosts, namespace: traefik, sectionName: host-www-sunspot-pet}
-    - {group: gateway.networking.k8s.io, kind: Gateway, name: t-sunspot-hosts, namespace: traefik, sectionName: host-flash-sunspot-pet}
+    - {group: gateway.networking.k8s.io, kind: Gateway, name: t-sunspot-dns01, namespace: traefik, sectionName: dns01-host-sunspot-pet}
     - {group: gateway.networking.k8s.io, kind: Gateway, name: t-sunspot-dns01, namespace: traefik, sectionName: dns01-sunspot-pet}
-  hostnames: [sunspot.pet, www.sunspot.pet, flash.sunspot.pet, "*.sunspot.pet"]
+  hostnames: [sunspot.pet, www.sunspot.pet, flash.sunspot.pet]
   rules:
     - backendRefs:
         - {name: sunspot-site, port: 80}
