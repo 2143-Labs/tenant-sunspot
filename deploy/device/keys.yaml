@@ -1,0 +1,13 @@
+# The collars' sealing keys: one field per collar, named by its identity. Add one
+# with `bao kv patch`, never `put`, which replaces them all.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: device-keys
+  namespace: t-sunspot-web
+spec:
+  refreshInterval: 5m
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  target: {name: device-keys}
+  dataFrom:
+    - extract: {key: device-keys}

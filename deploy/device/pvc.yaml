@@ -1,0 +1,14 @@
+# The collars' messages. A directory on one node, not replicated and not backed up.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sunspot-device-data
+  namespace: t-sunspot-web
+  annotations:
+    # Removing this file must not delete the messages.
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests: {storage: 2Gi}
