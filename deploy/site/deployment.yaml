@@ -4,8 +4,8 @@
 # The platform's image-bumper keeps the tag on the image line equal to the first
 # seven characters of that repository's main commit, and only after its site
 # workflow pushed it and created refs/tags/build-<sha7>. The `# image tag` marker
-# is what the bumper rewrites. Edit the tag by hand only to roll back
-# (registry.sunspot.cloud.2143.me/sunspot-site:<sha7>).
+# is what the bumper rewrites. To roll back, revert the commit on sunspot's main:
+# an edit here is overwritten on the bumper's next run.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

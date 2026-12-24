@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sunspot-device
+  namespace: t-sunspot-web
+spec:
+  # Fixed: both edges forward UDP 2143 to this exact address
+  # (dotfiles nixos/platform/sunspot-udp.nix). Change both or neither.
+  clusterIP: 10.43.0.143
+  selector: {app: sunspot-device}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+    - {name: udp, port: 2143, targetPort: udp, protocol: UDP}

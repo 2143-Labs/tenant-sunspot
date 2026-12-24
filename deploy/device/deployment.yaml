@@ -1,0 +1,65 @@
+# The device server: takes the collars' sealed messages on device.sunspot.pet
+# (HTTPS here, UDP 2143 through the edge) and stores them in SQLite.
+# Runbook: docs/operations/device-server.md in 2143-Labs/sunspot.
+# image repo: 2143-Labs/sunspot
+# The platform's image-bumper keeps the tag on the image line equal to the first
+# seven characters of that repository's main commit, once its workflow has pushed
+# the image and created refs/tags/build-<sha7>. To roll back, revert the commit on
+# sunspot's main: an edit here is overwritten on the bumper's next run.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sunspot-device
+  namespace: t-sunspot-web
+  labels: {app: sunspot-device}
+spec:
+  # One writer to the database, so never two pods, not even during a rollout.
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: sunspot-device}
+  template:
+    metadata:
+      labels: {app: sunspot-device}
+    spec:
+      imagePullSecrets: [{name: registry-pull}]
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: device
+          image: registry.sunspot.cloud.2143.me/sunspot-server:e636049 # image tag
+          env:
+            - {name: SUNSPOT_LISTEN, value: "0.0.0.0:8080"}
+            - {name: SUNSPOT_UDP_LISTEN, value: "0.0.0.0:2143"}
+            - {name: SUNSPOT_DB, value: /data/sunspot.db}
+            - {name: SUNSPOT_KEYS_DIR, value: /keys}
+            - {name: RUST_LOG, value: info}
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: udp, containerPort: 2143, protocol: UDP}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: keys, mountPath: /keys, readOnly: true}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: sunspot-device-data}
+        # One file per collar, named by its identity. Optional, so the server
+        # starts (and refuses every message) while the Secret is missing.
+        - name: keys
+          secret: {secretName: device-keys, defaultMode: 0440, optional: true}
