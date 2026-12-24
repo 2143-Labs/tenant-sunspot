@@ -11,3 +11,18 @@ spec:
   rules:
     - backendRefs:
         - {name: sunspot-device, port: 80}
+---
+# app.sunspot.pet, the web app: the same pod, but not the same port, so no app
+# page answers on device.sunspot.pet.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sunspot-app
+  namespace: t-sunspot-web
+spec:
+  parentRefs:
+    - {group: gateway.networking.k8s.io, kind: Gateway, name: t-sunspot-dns01, namespace: traefik, sectionName: dns01-sunspot-pet}
+  hostnames: [app.sunspot.pet]
+  rules:
+    - backendRefs:
+        - {name: sunspot-device, port: 8081}
