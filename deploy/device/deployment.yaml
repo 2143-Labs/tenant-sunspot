@@ -1,5 +1,6 @@
 # The device server: takes the collars' sealed messages on device.sunspot.pet
-# (HTTPS here, UDP 2143 through the edge) and stores them in SQLite.
+# (HTTPS here, UDP 2143 through the edge) and stores them in SQLite. It also
+# serves the owner's web app at app.sunspot.pet, on a port of its own.
 # Runbook: docs/operations/device-server.md in 2143-Labs/sunspot.
 # image repo: 2143-Labs/sunspot
 # The platform's image-bumper keeps the tag on the image line equal to the first
@@ -39,8 +40,16 @@ spec:
             - {name: SUNSPOT_DB, value: /data/sunspot.db}
             - {name: SUNSPOT_KEYS_DIR, value: /keys}
             - {name: RUST_LOG, value: info}
+            # The app. The client is public, so its ID is not a secret.
+            - {name: SUNSPOT_APP_LISTEN, value: "0.0.0.0:8081"}
+            - {name: SUNSPOT_APP_URL, value: "https://app.sunspot.pet"}
+            - {name: SUNSPOT_OIDC_ISSUER, value: "https://au.2143.me"}
+            - {name: SUNSPOT_OIDC_CLIENT_ID, value: sunspot}
+            - {name: SUNSPOT_OIDC_GROUP, value: tenant-sunspot-admin}
+            - {name: SUNSPOT_WEB_DIR, value: /web}
           ports:
             - {name: http, containerPort: 8080}
+            - {name: app, containerPort: 8081}
             - {name: udp, containerPort: 2143, protocol: UDP}
           securityContext:
             allowPrivilegeEscalation: false
