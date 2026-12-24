@@ -47,6 +47,8 @@ spec:
             - {name: SUNSPOT_OIDC_CLIENT_ID, value: sunspot}
             - {name: SUNSPOT_OIDC_GROUP, value: tenant-sunspot-admin}
             - {name: SUNSPOT_WEB_DIR, value: /web}
+            # Whom the operators of the map and push services can write to.
+            - {name: SUNSPOT_CONTACT, value: john@john2143.com}
           ports:
             - {name: http, containerPort: 8080}
             - {name: app, containerPort: 8081}
