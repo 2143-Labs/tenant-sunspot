@@ -34,7 +34,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: site
-          image: registry.sunspot.cloud.2143.me/sunspot-site:ee719a7 # image tag
+          image: registry.sunspot.cloud.2143.me/sunspot-site:0121a44 # image tag
           ports:
             - {name: http, containerPort: 8080}
           securityContext:
