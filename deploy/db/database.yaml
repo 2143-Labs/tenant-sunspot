@@ -20,9 +20,11 @@ spec:
     enablePodAntiAffinity: true
     podAntiAffinityType: required
     topologyKey: kubernetes.io/hostname
+  # At 500m the CPU was throttled until the probes failed and the primary failed
+  # over. The memory leaves room in the quota for a third instance: a restore.
   resources:
-    requests: {cpu: 100m, memory: 256Mi}
-    limits: {cpu: 500m, memory: 768Mi}
+    requests: {cpu: 100m, memory: 640Mi}
+    limits: {cpu: 750m, memory: 640Mi}
   storage:
     size: 2Gi
     storageClass: local-path
