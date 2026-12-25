@@ -1,0 +1,58 @@
+# The store's backend: /shop-api on sunspot.pet, in front of the sunspot_shop API
+# of Odoo (o.2143.me), which owns products, prices, orders and payments. It keeps
+# no data, so any number of pods is fine. Same image as the device server, other
+# binary.
+# image repo: 2143-Labs/sunspot
+# The platform's image-bumper keeps the tag on the image line, as in
+# ../device/deployment.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sunspot-shop
+  namespace: t-sunspot-web
+  labels: {app: sunspot-shop}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: sunspot-shop}
+  template:
+    metadata:
+      labels: {app: sunspot-shop}
+    spec:
+      imagePullSecrets: [{name: registry-pull}]
+      automountServiceAccountToken: false
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: sunspot-shop}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: shop
+          image: registry.sunspot.cloud.2143.me/sunspot-server:b3f0db1 # image tag
+          command: [/sunspot-shop]
+          env:
+            - {name: SUNSPOT_SHOP_LISTEN, value: "0.0.0.0:8080"}
+            - {name: SUNSPOT_ODOO_URL, value: "https://o.2143.me"}
+            - {name: SUNSPOT_SHOP_ORIGINS, value: "https://sunspot.pet,https://www.sunspot.pet"}
+            - name: SUNSPOT_SHOP_API_KEY
+              valueFrom: {secretKeyRef: {name: shop-api, key: SUNSPOT_SHOP_API_KEY}}
+            - {name: RUST_LOG, value: info}
+          ports:
+            - {name: http, containerPort: 8080}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 128Mi}
+          readinessProbe:
+            httpGet: {path: /shop-api/health, port: http}
+          livenessProbe:
+            httpGet: {path: /shop-api/health, port: http}
