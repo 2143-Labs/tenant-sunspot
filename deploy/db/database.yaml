@@ -1,0 +1,49 @@
+# The device server's Postgres. Two instances, so losing a node does not take the
+# collars' server down; local-path, so each has its own volume on its own node and
+# anti-affinity keeps them apart. The durable copy is the backup on Backblaze B2,
+# under cnpg/sunspot/sunspot-db/ (Barman appends the cluster's name).
+# The server reads its URL from key `fqdn-uri` of the Secret `sunspot-db-app`.
+# Runbook: docs/operations/device-server.md in 2143-Labs/sunspot.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: sunspot-db
+  namespace: t-sunspot-web
+  annotations:
+    # An Argo prune must never delete the database. Remove it by hand.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  instances: 2
+  primaryUpdateMethod: switchover
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.6
+  affinity:
+    enablePodAntiAffinity: true
+    podAntiAffinityType: required
+    topologyKey: kubernetes.io/hostname
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: 500m, memory: 768Mi}
+  storage:
+    size: 2Gi
+    storageClass: local-path
+  bootstrap:
+    initdb: {database: sunspot, owner: sunspot}
+  postgresql:
+    pg_hba:
+      - host all all 0.0.0.0/0 scram-sha-256
+  # In-tree Barman, not the plugin (ObjectStore): the plugin's unix socket never
+  # appears on gVisor's 9p volume. CloudNativePG 1.32 removes in-tree Barman.
+  backup:
+    retentionPolicy: "30d"
+    barmanObjectStore:
+      destinationPath: s3://2143-labs-public-argo/cnpg/sunspot
+      endpointURL: https://s3.us-east-005.backblazeb2.com
+      s3Credentials:
+        accessKeyId: {name: sunspot-db-backup, key: AWS_ACCESS_KEY_ID}
+        secretAccessKey: {name: sunspot-db-backup, key: AWS_SECRET_ACCESS_KEY}
+        region: {name: sunspot-db-backup, key: REGION}
+      wal:
+        compression: gzip
+      data:
+        compression: gzip
+        jobs: 1

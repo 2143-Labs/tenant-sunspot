@@ -581,7 +581,7 @@ The commands mentioned below run in the optional kubectl shell in the last secti
 |Argo CD Applications|namespace `t-sunspot-argo`, project `sunspot`|
 |Public hostnames|`*.sunspot.cloud.2143.me` (Gateway `t-sunspot` in namespace `traefik`, wildcard certificate already issued)|
 |Secrets|OpenBao namespace `t-sunspot`, KV mount `kv`; read them with an ExternalSecret against the SecretStore `openbao`, which exists in every namespace you create|
-|Storage|StorageClass `local-path`: a directory on one node, not replicated, and deleted with its namespace. Back up anything you cannot lose. CloudNativePG is not available in tenant namespaces yet.|
+|Storage|StorageClass `local-path`: a directory on one node, not replicated, and deleted with its namespace. Back up anything you cannot lose. For Postgres, declare a CloudNativePG `Cluster` as in `deploy/db/`; the rules are under "Postgres databases" in [`docs/tenancy.md`](https://github.com/2143-Labs/cloud-argo/blob/main/docs/tenancy.md#what-a-tenant-gets) of `2143-Labs/cloud-argo`.|
 
 Every pod runs under gVisor with Pod Security `restricted`. Pods can reach the
 internet and each other, not the Kubernetes API, the nodes or other tenants.

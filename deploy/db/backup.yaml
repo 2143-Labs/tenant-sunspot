@@ -1,0 +1,15 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: sunspot-db-daily
+  namespace: t-sunspot-web
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  # six-field cron, seconds first, UTC: 04:27 every day
+  schedule: "0 27 4 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: sunspot-db
+  method: barmanObjectStore
