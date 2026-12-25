@@ -50,6 +50,8 @@ spec:
             - {name: SUNSPOT_WEB_DIR, value: /web}
             # Whom the operators of the map and push services can write to.
             - {name: SUNSPOT_CONTACT, value: john@john2143.com}
+            # The Apple push key for the app's notifications.
+            - {name: SUNSPOT_APNS_DIR, value: /apns}
           ports:
             - {name: http, containerPort: 8080}
             - {name: app, containerPort: 8081}
@@ -67,8 +69,13 @@ spec:
             httpGet: {path: /healthz, port: http}
           volumeMounts:
             - {name: keys, mountPath: /keys, readOnly: true}
+            - {name: apns, mountPath: /apns, readOnly: true}
       volumes:
         # One file per collar, named by its identity. Optional, so the server
         # starts (and refuses every message) while the Secret is missing.
         - name: keys
           secret: {secretName: device-keys, defaultMode: 0440, optional: true}
+        # Apple's push key for the app's notifications. Optional, so the server
+        # starts and refuses the app's notifications while the Secret is missing.
+        - name: apns
+          secret: {secretName: apns, defaultMode: 0440, optional: true}

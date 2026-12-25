@@ -1,0 +1,13 @@
+# The Apple push key for the app's notifications: files `key`, `key_id` and
+# `team_id` in OpenBao. The server reads them from SUNSPOT_APNS_DIR.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: apns
+  namespace: t-sunspot-web
+spec:
+  refreshInterval: 5m
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  target: {name: apns}
+  dataFrom:
+    - extract: {key: apns}
