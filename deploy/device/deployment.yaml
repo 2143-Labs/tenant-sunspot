@@ -15,7 +15,7 @@ metadata:
   labels: {app: sunspot-device}
 spec:
   # One writer to the database, so never two pods, not even during a rollout.
-  replicas: 1
+  replicas: 0
   strategy: {type: Recreate}
   selector:
     matchLabels: {app: sunspot-device}
