@@ -39,8 +39,6 @@ spec:
             - {name: SUNSPOT_UDP_LISTEN, value: "0.0.0.0:2143"}
             - name: SUNSPOT_DATABASE_URL
               valueFrom: {secretKeyRef: {name: sunspot-db-app, key: fqdn-uri}}
-            # Only the server from before Postgres reads this; it is for rolling back.
-            - {name: SUNSPOT_DB, value: /data/sunspot.db}
             - {name: SUNSPOT_KEYS_DIR, value: /keys}
             - {name: RUST_LOG, value: info}
             # The app. The client is public, so its ID is not a secret.
@@ -68,11 +66,8 @@ spec:
           livenessProbe:
             httpGet: {path: /healthz, port: http}
           volumeMounts:
-            - {name: data, mountPath: /data}
             - {name: keys, mountPath: /keys, readOnly: true}
       volumes:
-        - name: data
-          persistentVolumeClaim: {claimName: sunspot-device-data}
         # One file per collar, named by its identity. Optional, so the server
         # starts (and refuses every message) while the Secret is missing.
         - name: keys
