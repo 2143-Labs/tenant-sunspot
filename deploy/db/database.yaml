@@ -30,11 +30,17 @@ spec:
     storageClass: local-path
   bootstrap:
     initdb: {database: sunspot, owner: sunspot}
-  # The roles of the other databases in this cluster. Their passwords and
-  # usernames are in the basic-auth Secrets of the same name.
+  # The roles of the other databases in this cluster. Their names and passwords
+  # are in basic-auth Secrets.
   managed:
     roles:
-      # Pocket ID's database (pocketid-database.yaml).
+      # services-database.yaml
+      - name: sunspot_services
+        ensure: present
+        login: true
+        passwordSecret:
+          name: sunspot-services-db
+      # pocketid-database.yaml
       - name: pocketid
         ensure: present
         login: true
