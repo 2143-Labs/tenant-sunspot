@@ -50,6 +50,10 @@ spec:
             # Apple and our staff. The three below are what the server used before
             # it could read a list; an older image still needs them.
             - {name: SUNSPOT_PROVIDERS_FILE, value: /providers/providers.json}
+            # Sunspot's own services and firmware list are not running yet. The server
+            # would ask for them at their real addresses, so both are switched off.
+            - {name: SUNSPOT_SERVICES_URL, value: ""}
+            - {name: SUNSPOT_FIRMWARE_URL, value: ""}
             # Strangers need an invitation until everything is switched on.
             - {name: SUNSPOT_SIGNUP, value: invited}
             - {name: SUNSPOT_OIDC_ISSUER, value: "https://au.2143.me"}
