@@ -1,0 +1,16 @@
+# id.sunspot.pet, the passkey sign-in, on the *.sunspot.pet listener of the
+# tenant's own Gateway. Deploy this only after the admin and the client exist
+# (docs/operations/services.md in 2143-Labs/sunspot), because its first
+# visitor would otherwise become Pocket ID's admin.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: pocket-id
+  namespace: t-sunspot-web
+spec:
+  parentRefs:
+    - {group: gateway.networking.k8s.io, kind: Gateway, name: t-sunspot-dns01, namespace: traefik, sectionName: dns01-sunspot-pet}
+  hostnames: [id.sunspot.pet]
+  rules:
+    - backendRefs:
+        - {name: pocket-id, port: 80}
