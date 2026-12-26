@@ -105,7 +105,7 @@ spec:
         - name: apns
           secret: {secretName: apns, defaultMode: 0440, optional: true}
         - name: providers
-          configMap: {name: sunspot-providers-1}
+          configMap: {name: sunspot-providers-2}
         # Our hosted server's token for Services (kv/services hosted_token). Not
         # optional: the server refuses to start without it while Services is on.
         - name: services-token

@@ -15,3 +15,22 @@ data:
       {"id": "pocketid", "label": "2143 Labs staff", "issuer": "https://au.2143.me",
        "client_id": "sunspot", "group": "tenant-sunspot-admin"}
     ]
+---
+# A14 step 5: Passkey sign-in (Pocket ID at id.sunspot.pet) between Apple and
+# staff. Keep sunspot-providers-1 above for rollback, and keep the staff
+# provider id "pocketid": John's au.2143.me sign-in is stored under it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sunspot-providers-2
+  namespace: t-sunspot-web
+data:
+  providers.json: |
+    [
+      {"id": "apple", "label": "Sign in with Apple", "issuer": "https://appleid.apple.com",
+       "client_id": "pet.sunspot.signin", "apple": {"dir": "/apns"}},
+      {"id": "sunspot", "label": "Passkey", "issuer": "https://id.sunspot.pet",
+       "client_id": "sunspot"},
+      {"id": "pocketid", "label": "2143 Labs staff", "issuer": "https://au.2143.me",
+       "client_id": "sunspot", "group": "tenant-sunspot-admin"}
+    ]
