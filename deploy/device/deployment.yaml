@@ -50,9 +50,11 @@ spec:
             # Apple and our staff. The three below are what the server used before
             # it could read a list; an older image still needs them.
             - {name: SUNSPOT_PROVIDERS_FILE, value: /providers/providers.json}
-            # Sunspot's own services and firmware list are not running yet. The server
-            # would ask for them at their real addresses, so both are switched off.
-            - {name: SUNSPOT_SERVICES_URL, value: ""}
+            # Sunspot's services, with our hosted server's token (only that field
+            # of kv/services, not optional). The firmware catalogue is not running
+            # yet, so it is switched off until A14 step 9.
+            - {name: SUNSPOT_SERVICES_URL, value: "https://services.sunspot.pet"}
+            - {name: SUNSPOT_SERVICES_TOKEN_FILE, value: /services-token/hosted_token}
             - {name: SUNSPOT_FIRMWARE_URL, value: ""}
             # Strangers need an invitation until everything is switched on.
             - {name: SUNSPOT_SIGNUP, value: invited}
@@ -83,6 +85,7 @@ spec:
             - {name: keys, mountPath: /keys, readOnly: true}
             - {name: apns, mountPath: /apns, readOnly: true}
             - {name: providers, mountPath: /providers, readOnly: true}
+            - {name: services-token, mountPath: /services-token, readOnly: true}
       volumes:
         # One file per collar, named by its identity. Optional, so the server
         # starts (and refuses every message) while the Secret is missing.
@@ -94,3 +97,7 @@ spec:
           secret: {secretName: apns, defaultMode: 0440, optional: true}
         - name: providers
           configMap: {name: sunspot-providers-2}
+        # Our hosted server's token for Services (kv/services hosted_token). Not
+        # optional: the server refuses to start without it while Services is on.
+        - name: services-token
+          secret: {secretName: sunspot-services-token, defaultMode: 0440}
