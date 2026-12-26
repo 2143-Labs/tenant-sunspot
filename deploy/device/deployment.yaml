@@ -33,7 +33,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: device
-          image: registry.sunspot.cloud.2143.me/sunspot-server:048a101 # image tag
+          image: registry.sunspot.cloud.2143.me/sunspot-server:ef2bf62 # image tag
           env:
             - {name: SUNSPOT_LISTEN, value: "0.0.0.0:8080"}
             - {name: SUNSPOT_UDP_LISTEN, value: "0.0.0.0:2143"}
