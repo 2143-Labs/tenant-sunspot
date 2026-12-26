@@ -1,0 +1,17 @@
+# Pocket ID's own database in the sunspot-db cluster, owned by the managed role
+# pocketid (declared in database.yaml). Its password comes from OpenBao
+# kv/pocket-id db_password (../id/externalsecrets.yaml).
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: pocketid
+  namespace: t-sunspot-web
+  annotations:
+    # An Argo prune must never delete the database. Remove it by hand.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  cluster:
+    name: sunspot-db
+  name: pocketid
+  owner: pocketid
+  ensure: present

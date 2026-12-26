@@ -30,6 +30,16 @@ spec:
     storageClass: local-path
   bootstrap:
     initdb: {database: sunspot, owner: sunspot}
+  # The roles of the other databases in this cluster. Their passwords and
+  # usernames are in the basic-auth Secrets of the same name.
+  managed:
+    roles:
+      # Pocket ID's database (pocketid-database.yaml).
+      - name: pocketid
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pocket-id-db
   postgresql:
     pg_hba:
       - host all all 0.0.0.0/0 scram-sha-256
