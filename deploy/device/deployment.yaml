@@ -40,6 +40,9 @@ spec:
             - name: SUNSPOT_DATABASE_URL
               valueFrom: {secretKeyRef: {name: sunspot-db-app, key: fqdn-uri}}
             - {name: SUNSPOT_KEYS_DIR, value: /keys}
+            - {name: SUNSPOT_DB_METRICS_URL, value: "http://sunspot-db-metrics:9187/metrics"}
+            # The cluster's pods and nodes: only from them is X-Forwarded-For believed.
+            - {name: SUNSPOT_TRUSTED_PROXIES, value: "10.42.0.0/16,10.98.1.0/24,fd42:42:42::/56,fd00:98::/64"}
             - {name: RUST_LOG, value: info}
             # The app. The client is public, so its ID is not a secret.
             - {name: SUNSPOT_APP_LISTEN, value: "0.0.0.0:8081"}
@@ -61,8 +64,8 @@ spec:
             readOnlyRootFilesystem: true
             capabilities: {drop: [ALL]}
           resources:
-            requests: {cpu: 20m, memory: 32Mi}
-            limits: {cpu: 250m, memory: 128Mi}
+            requests: {cpu: 20m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 128Mi}
           readinessProbe:
             httpGet: {path: /healthz, port: http}
           livenessProbe:

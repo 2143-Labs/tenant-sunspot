@@ -1,0 +1,14 @@
+# CloudNativePG's metrics of the primary instance, read by sunspot-server for
+# /healthz/parts (backup age). Runbook: docs/operations/device-server.md in
+# 2143-Labs/sunspot.
+apiVersion: v1
+kind: Service
+metadata:
+  name: sunspot-db-metrics
+  namespace: t-sunspot-web
+spec:
+  selector:
+    cnpg.io/cluster: sunspot-db
+    cnpg.io/instanceRole: primary
+  ports:
+    - {name: metrics, port: 9187, targetPort: 9187}
