@@ -89,7 +89,7 @@ spec:
         - name: apns
           secret: {secretName: apns, defaultMode: 0440, optional: true}
         - name: providers
-          configMap: {name: sunspot-providers-1}
+          configMap: {name: sunspot-providers-2}
         # hosted_token, finder_key and publish_token from kv/services. Not
         # optional: Services needs the finder key and refuses to start without it.
         - name: services
