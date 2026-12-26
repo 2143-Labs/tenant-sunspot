@@ -34,7 +34,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: shop
-          image: registry.sunspot.cloud.2143.me/sunspot-server:5c49b51 # image tag
+          image: registry.sunspot.cloud.2143.me/sunspot-server:b35d01d # image tag
           command: [/sunspot-shop]
           env:
             - {name: SUNSPOT_SHOP_LISTEN, value: "0.0.0.0:8080"}
