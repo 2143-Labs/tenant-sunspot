@@ -1,0 +1,13 @@
+# services.sunspot.pet, on the *.sunspot.pet listener of the tenant's own Gateway.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sunspot-services
+  namespace: t-sunspot-web
+spec:
+  parentRefs:
+    - {group: gateway.networking.k8s.io, kind: Gateway, name: t-sunspot-dns01, namespace: traefik, sectionName: dns01-sunspot-pet}
+  hostnames: [services.sunspot.pet]
+  rules:
+    - backendRefs:
+        - {name: sunspot-services, port: 80}
