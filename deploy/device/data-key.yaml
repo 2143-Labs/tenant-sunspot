@@ -1,0 +1,14 @@
+# The key that seals the owners' keys in the database (`data_key` of kv/server).
+# Never replace it: every device added with an owner key would be locked out.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: sunspot-data-key
+  namespace: t-sunspot-web
+spec:
+  refreshInterval: 5m
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  target: {name: sunspot-data-key}
+  data:
+    - secretKey: data_key
+      remoteRef: {key: server, property: data_key}
