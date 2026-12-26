@@ -1,0 +1,17 @@
+# Who may sign in to app.sunspot.pet, and the order on the page. Nothing here is
+# secret: Apple's key is /apns, the same file that signs the notifications.
+# The server reads this only at its start. So a change is a new ConfigMap with
+# the next number, and that name in every Deployment that mounts it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sunspot-providers-1
+  namespace: t-sunspot-web
+data:
+  providers.json: |
+    [
+      {"id": "apple", "label": "Sign in with Apple", "issuer": "https://appleid.apple.com",
+       "client_id": "pet.sunspot.signin", "apple": {"dir": "/apns"}},
+      {"id": "pocketid", "label": "2143 Labs staff", "issuer": "https://au.2143.me",
+       "client_id": "sunspot", "group": "tenant-sunspot-admin"}
+    ]
