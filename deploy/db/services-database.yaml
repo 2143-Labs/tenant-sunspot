@@ -1,0 +1,17 @@
+# sunspot-services' own database in the sunspot-db cluster, owned by the
+# managed role sunspot_services (declared in database.yaml). Its password comes
+# from OpenBao kv/services db_password (../services/externalsecrets.yaml).
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: sunspot-services
+  namespace: t-sunspot-web
+  annotations:
+    # An Argo prune must never delete the database. Remove it by hand.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  cluster:
+    name: sunspot-db
+  name: sunspot_services
+  owner: sunspot_services
+  ensure: present

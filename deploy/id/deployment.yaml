@@ -1,0 +1,77 @@
+# Pocket ID (https://id.sunspot.pet): passkey sign-in for app.sunspot.pet and
+# services.sunspot.pet. No username and password; the first visitor becomes
+# its admin, so deploy it without its HTTPRoute and set up the admin first
+# (docs/operations/services.md in 2143-Labs/sunspot).
+# Image: ghcr.io/pocket-id/pocket-id:v3.4.0 (distroless, runs as 65532).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pocket-id
+  namespace: t-sunspot-web
+  labels: {app: pocket-id}
+spec:
+  replicas: 1
+  # One pod at a time: the database migrations run at start, and a rollout
+  # must not need a second pod in the quota.
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: pocket-id}
+  template:
+    metadata:
+      labels: {app: pocket-id}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: pocket-id
+          image: ghcr.io/pocket-id/pocket-id@sha256:a8ea109244b62dec1384f70715ba6a9b1a3a155f86c6bcf8792a08915f85611d
+          env:
+            - {name: APP_URL, value: "https://id.sunspot.pet"}
+            - {name: PORT, value: "1411"}
+            # Encrypts the signing keys and stored secrets. Never regenerate:
+            # changing it locks everything it encrypted.
+            - name: ENCRYPTION_KEY
+              valueFrom: {secretKeyRef: {name: pocket-id, key: encryption_key}}
+            # The instance-wide admin API key, sent as X-API-Key.
+            - name: STATIC_API_KEY
+              valueFrom: {secretKeyRef: {name: pocket-id, key: static_api_key}}
+            - name: DB_CONNECTION_STRING
+              valueFrom: {secretKeyRef: {name: pocket-id-db-url, key: url}}
+            # Uploads (logos, profile pictures) go to the database, not a volume.
+            - {name: FILE_BACKEND, value: database}
+            # Anyone may make an account; no email address is asked for, so
+            # there is no mail server to verify it with.
+            - {name: ALLOW_USER_SIGNUPS, value: open}
+            - {name: REQUIRE_USER_EMAIL, value: "false"}
+            # The cluster's pods and nodes: only from them is X-Forwarded-For believed.
+            - {name: TRUST_PROXY, value: "10.42.0.0/16,10.98.1.0/24,fd42:42:42::/56,fd00:98::/64"}
+            # Rendered and downloaded files; a volume is needed on a read-only root.
+            - {name: CACHE_PATH, value: /app/cache}
+          ports:
+            - {name: http, containerPort: 1411}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {cpu: 250m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+          livenessProbe:
+            httpGet: {path: /livez, port: http}
+          volumeMounts:
+            - {name: cache, mountPath: /app/cache}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        # The GeoLite database and default profile pictures are written here.
+        - name: cache
+          emptyDir: {}
+        # FIDO authenticator metadata is streamed to a temporary file first.
+        - name: tmp
+          emptyDir: {}
