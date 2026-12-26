@@ -52,6 +52,8 @@ spec:
             - {name: TRUST_PROXY, value: "10.42.0.0/16,10.98.1.0/24,fd42:42:42::/56,fd00:98::/64"}
             # Rendered and downloaded files; a volume is needed on a read-only root.
             - {name: CACHE_PATH, value: /app/cache}
+            # No daily report to Pocket ID's makers.
+            - {name: ANALYTICS_DISABLED, value: "true"}
           ports:
             - {name: http, containerPort: 1411}
           securityContext:
