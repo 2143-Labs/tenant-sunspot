@@ -30,6 +30,15 @@ spec:
     storageClass: local-path
   bootstrap:
     initdb: {database: sunspot, owner: sunspot}
+  # The role of sunspot-services' database (services-database.yaml). Its
+  # password and username are in the basic-auth Secret sunspot-services-db.
+  managed:
+    roles:
+      - name: sunspot_services
+        ensure: present
+        login: true
+        passwordSecret:
+          name: sunspot-services-db
   postgresql:
     pg_hba:
       - host all all 0.0.0.0/0 scram-sha-256
