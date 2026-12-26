@@ -40,6 +40,11 @@ spec:
             - name: SUNSPOT_DATABASE_URL
               valueFrom: {secretKeyRef: {name: sunspot-db-app, key: fqdn-uri}}
             - {name: SUNSPOT_KEYS_DIR, value: /keys}
+            # People can add and remove devices with an owner key of their own. To
+            # switch it off set OWNER_KEYS to 0 and leave the file: without it the
+            # server does not start once a key was sealed.
+            - {name: SUNSPOT_DATA_KEY_FILE, value: /data-key/data_key}
+            - {name: SUNSPOT_OWNER_KEYS, value: "1"}
             - {name: SUNSPOT_DB_METRICS_URL, value: "http://sunspot-db-metrics:9187/metrics"}
             # The cluster's pods and nodes: only from them is X-Forwarded-For believed.
             - {name: SUNSPOT_TRUSTED_PROXIES, value: "10.42.0.0/16,10.98.1.0/24,fd42:42:42::/56,fd00:98::/64"}
@@ -81,6 +86,7 @@ spec:
             httpGet: {path: /healthz, port: http}
           volumeMounts:
             - {name: keys, mountPath: /keys, readOnly: true}
+            - {name: data-key, mountPath: /data-key, readOnly: true}
             - {name: apns, mountPath: /apns, readOnly: true}
             - {name: providers, mountPath: /providers, readOnly: true}
       volumes:
@@ -88,6 +94,9 @@ spec:
         # starts (and refuses every message) while the Secret is missing.
         - name: keys
           secret: {secretName: device-keys, defaultMode: 0440, optional: true}
+        # Not optional: a pod without the file would stop at once.
+        - name: data-key
+          secret: {secretName: sunspot-data-key, defaultMode: 0440}
         # Apple's push key for the app's notifications. Optional, so the server
         # starts and refuses the app's notifications while the Secret is missing.
         - name: apns
