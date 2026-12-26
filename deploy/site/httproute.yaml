@@ -14,5 +14,10 @@ spec:
     - {group: gateway.networking.k8s.io, kind: Gateway, name: t-sunspot-dns01, namespace: traefik, sectionName: dns01-sunspot-pet}
   hostnames: [sunspot.pet, www.sunspot.pet, flash.sunspot.pet]
   rules:
+    # The store's API, same origin as the pages (../shop).
+    - matches:
+        - path: {type: PathPrefix, value: /shop-api}
+      backendRefs:
+        - {name: sunspot-shop, port: 80}
     - backendRefs:
         - {name: sunspot-site, port: 80}
