@@ -26,3 +26,26 @@ spec:
   rules:
     - backendRefs:
         - {name: sunspot-device, port: 8081}
+---
+# apple-to-server.sunspot.pet, the one address Apple tells when somebody ends
+# "Sign in with Apple" or deletes his Apple Account. Only POST /, so that no
+# page of the app answers here.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sunspot-apple
+  namespace: t-sunspot-web
+spec:
+  parentRefs:
+    - {group: gateway.networking.k8s.io, kind: Gateway, name: t-sunspot-dns01, namespace: traefik, sectionName: dns01-sunspot-pet}
+  hostnames: [apple-to-server.sunspot.pet]
+  rules:
+    - matches:
+        - method: POST
+          path: {type: Exact, value: /}
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: {type: ReplaceFullPath, replaceFullPath: /auth/apple/notifications}
+      backendRefs:
+        - {name: sunspot-device, port: 8081}
