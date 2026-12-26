@@ -25,6 +25,10 @@ spec:
     spec:
       imagePullSecrets: [{name: registry-pull}]
       automountServiceAccountToken: false
+      # One of the two answers (IPv4 and IPv6) is lost now and then on the way from
+      # the DNS pod on the other node. The default waits 5 s before it asks again.
+      dnsConfig:
+        options: [{name: timeout, value: "1"}, {name: attempts, value: "3"}, {name: single-request-reopen}]
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
