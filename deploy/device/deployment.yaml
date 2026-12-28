@@ -37,6 +37,9 @@ spec:
           env:
             - {name: SUNSPOT_LISTEN, value: "0.0.0.0:8080"}
             - {name: SUNSPOT_UDP_LISTEN, value: "0.0.0.0:2143"}
+            # UDP from the edges, with the sender's address in front of each datagram.
+            - {name: SUNSPOT_UDP_PROXY_LISTEN, value: "0.0.0.0:2144"}
+            - {name: SUNSPOT_EDGES, value: "plat-bos=2.25.220.79,plat-nyc=31.132.60.154"}
             - name: SUNSPOT_DATABASE_URL
               valueFrom: {secretKeyRef: {name: sunspot-db-app, key: fqdn-uri}}
             - {name: SUNSPOT_KEYS_DIR, value: /keys}
@@ -76,6 +79,7 @@ spec:
             - {name: http, containerPort: 8080}
             - {name: app, containerPort: 8081}
             - {name: udp, containerPort: 2143, protocol: UDP}
+            - {name: udp-proxy, containerPort: 2144, protocol: UDP}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
