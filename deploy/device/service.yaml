@@ -12,3 +12,5 @@ spec:
     - {name: http, port: 80, targetPort: http}
     - {name: app, port: 8081, targetPort: app}
     - {name: udp, port: 2143, targetPort: udp, protocol: UDP}
+    # The same with a PROXY header, for the edges only.
+    - {name: udp-proxy, port: 2144, targetPort: udp-proxy, protocol: UDP}
