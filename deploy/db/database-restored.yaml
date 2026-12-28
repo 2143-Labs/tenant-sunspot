@@ -1,0 +1,35 @@
+# A trial: the newest backup, restored into a cluster of its own. Production
+# stays on sunspot-db. No backup section, so nothing is archived from here.
+# Argo CD never deletes it; after the trial it is removed by hand.
+# Runbook: docs/operations/device-server.md, "Trying a restore", in 2143-Labs/sunspot.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: sunspot-db-restored
+  namespace: t-sunspot-web
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.6
+  # Exactly what the quota has free while Services and Pocket ID are stopped.
+  resources:
+    requests: {cpu: 100m, memory: 512Mi}
+    limits: {cpu: 600m, memory: 512Mi}
+  storage:
+    size: 2Gi
+    storageClass: local-path
+  # The quota has room for one more Service.
+  managed:
+    services: {disabledDefaultServices: [r, ro]}
+  bootstrap:
+    recovery: {source: sunspot-db, database: sunspot, owner: sunspot}
+  externalClusters:
+    - name: sunspot-db # also the directory of the backups to read
+      barmanObjectStore:
+        destinationPath: s3://2143-labs-public-argo/cnpg/sunspot
+        endpointURL: https://s3.us-east-005.backblazeb2.com
+        s3Credentials:
+          accessKeyId: {name: sunspot-db-backup, key: AWS_ACCESS_KEY_ID}
+          secretAccessKey: {name: sunspot-db-backup, key: AWS_SECRET_ACCESS_KEY}
+          region: {name: sunspot-db-backup, key: REGION}
