@@ -14,7 +14,7 @@ metadata:
   namespace: t-sunspot-web
   labels: {app: sunspot-services}
 spec:
-  replicas: 0
+  replicas: 1
   # One pod at a time: the database migrations run at start, and a rollout must
   # not need a second pod in the quota.
   strategy: {type: Recreate}
