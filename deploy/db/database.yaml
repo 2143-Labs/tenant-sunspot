@@ -21,7 +21,8 @@ spec:
     podAntiAffinityType: required
     topologyKey: kubernetes.io/hostname
   # At 500m the CPU was throttled until the probes failed and the primary failed
-  # over. The memory leaves room in the quota for a third instance: a restore.
+  # over. A restore needs a third instance, and the quota has room for one only
+  # while Services and Pocket ID are stopped (runbook, "Trying a restore").
   resources:
     requests: {cpu: 100m, memory: 640Mi}
     limits: {cpu: 750m, memory: 640Mi}
