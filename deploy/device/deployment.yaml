@@ -56,11 +56,10 @@ spec:
             # it could read a list; an older image still needs them.
             - {name: SUNSPOT_PROVIDERS_FILE, value: /providers/providers.json}
             # Sunspot's services, with our hosted server's token (only that field
-            # of kv/services, not optional). The firmware catalogue is not running
-            # yet, so it is switched off until A14 step 9.
+            # of kv/services, not optional). Signed firmware comes from there too:
+            # without SUNSPOT_FIRMWARE_URL the server reads its catalogue; "" stops it.
             - {name: SUNSPOT_SERVICES_URL, value: "https://services.sunspot.pet"}
             - {name: SUNSPOT_SERVICES_TOKEN_FILE, value: /services-token/hosted_token}
-            - {name: SUNSPOT_FIRMWARE_URL, value: ""}
             # Strangers need an invitation until everything is switched on.
             - {name: SUNSPOT_SIGNUP, value: invited}
             - {name: SUNSPOT_OIDC_ISSUER, value: "https://au.2143.me"}
